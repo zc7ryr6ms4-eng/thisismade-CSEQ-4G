@@ -10,6 +10,7 @@ NAME="thisismade CSEQ-4G"
 PKG="thisismade-cseq-4g"
 STAGE="$(mktemp -d)"
 trap 'rm -rf "$STAGE"' EXIT
+chmod 755 "$STAGE"
 
 install -d "$STAGE/DEBIAN" "$STAGE/usr/lib/vst3" "$STAGE/usr/lib/clap" "$STAGE/usr/share/doc/$PKG"
 cp -r "$BUNDLED/$NAME.vst3" "$STAGE/usr/lib/vst3/"

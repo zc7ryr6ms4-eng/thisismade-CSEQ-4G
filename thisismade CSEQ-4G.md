@@ -6,6 +6,7 @@
 - Repository: https://github.com/zc7ryr6ms4-eng/thisismade-CSEQ-4G
 - Lizenz: **GPLv3** (die VST3-Anbindung von nih-plug steht unter GPLv3, deshalb gilt sie für das ganze Plugin)
 - Der Name **thisismade CSEQ-4G** gilt für dieses Plugin durchgehend
+- Vorschaubild: `data/thisismade-CSEQ-4G.png` (echtes Bildschirmfoto der Testfassung, Preset „VOCAL · Pop Lead Upfront")
 
 ## Lieferumfang
 
@@ -65,7 +66,9 @@ und kein Abgleich mit Hardware oder dem SSL-Plugin**:
 | `plugin/src/editor.rs` | Oberfläche (1120 × 680), Presets, Undo/Redo, A/B |
 | `plugin/src/presets.rs` | Werkspresets (erzeugt) |
 | `packaging/build-deb.sh`, `packaging/build-macos.sh` | Debian-Paket, macOS-Installer |
-| `.github/workflows/build.yml` | Bauen, Prüfen, Pakete, Release |
+| `plugin/src/main.rs` | Standalone-Testfassung (für Fenstertest und Bildschirmfoto) |
+| `tools/gen_presets.py` | erzeugt die Presets |
+| `.github/workflows/build.yml` | Bauen, Prüfen, Pakete, Testbilder, Zweig `builds`, Release |
 
 Selbst bauen (Linux):
 
@@ -78,6 +81,13 @@ cargo xtask bundle thisismade_cseq_4g --release   # → target/bundled/
 
 ## Tests
 
+GitHub Actions bei jedem Push:
+- Linux (Ubuntu 24.04): **36 Signalprüfungen** bestanden, **pluginval Stufe 5** (ohne Fenstertest) fehlerfrei,
+  Debian-Paket gebaut, installiert (keine fehlende Bibliothek) und rückstandsfrei entfernt
+- Fenster: Testfassung (Standalone) unter Xorg geöffnet, Bildschirmfotos, Preset weitergeschaltet und Presetliste geöffnet –
+  funktioniert. Dafür wurde nur in der Testfassung die sRGB-Anforderung abgeschaltet, weil Software-OpenGL sie nicht kennt
+- macOS (macos-15, Apple Silicon): gebaut, ad-hoc signiert, `.pkg` und `.zip` erzeugt; Architektur arm64 geprüft
+
 36 Signalprüfungen (`dsp/tests/signal.rs`), u. a.: neutral und Bypass bitgenau, NaN/Inf, HPF −3 dB bei fc und 18 dB/Okt.,
 LPF 12 dB/Okt., Bandverstärkung in der Mitte (±0,01 dB) bei 44,1–192 kHz, ×3 / ÷3, Kuhschwanz, proportionale Güte,
 Kompressor-Kennlinie und Messung am Sinus, Release-Zeiten, FAST ATK, Mix, Stereo-Kopplung, externer Sidechain,
@@ -86,7 +96,9 @@ Gate-Range, Hysterese, Hold, Expander 1:2, Routing, Width, Phase, Drive, Mono, O
 ## Bekannte Grenzen
 
 - Klang nicht mit Hardware oder dem SSL-4K-G-Plugin verglichen (keine Messdaten vorhanden); mit Messaufnahmen lässt sich nachstimmen
-- In keiner DAW von Hand getestet
+- In keiner DAW von Hand getestet; macOS-Fassung nur gebaut, nicht gestartet
+- Das Fenster braucht OpenGL 3.2 mit sRGB (normale Grafiktreiber von Intel, AMD, NVIDIA und Apple haben das);
+  auf Rechnern ohne Grafiktreiber (nur Software-OpenGL) öffnet sich das Fenster nicht
 - macOS-Installer nur ad-hoc signiert, nicht notarisiert: beim ersten Öffnen Rechtsklick → Öffnen bzw. in den Systemeinstellungen freigeben
 - Keine Windows-Fassung (nicht bestellt)
 - „SSL" und „4000 G" sind Marken der Solid State Logic; das Plugin ist davon unabhängig und nennt sie nicht in der Oberfläche
