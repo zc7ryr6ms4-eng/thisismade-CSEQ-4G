@@ -28,8 +28,8 @@ eigenes Desktop-Programm.
 
 | Feld | Elemente |
 |---|---|
-| **01 INPUT / FILTERS** | INPUT ±20 dB · HPF 16–350 Hz, 18 dB/Okt. (Linksanschlag = aus) · LPF 22–3 kHz, 12 dB/Okt. (Rechtsanschlag = aus) · Ø Phase · FLT → S/C (Filter nur im Sidechain) |
-| **02 EQUALISER** | HF 1,5–16 kHz ±15 dB, Kuhschwanz oder BELL · HMF 0,6–7 kHz, Q 0,5–2,5, ×3 · LMF 0,2–2,5 kHz, Q 0,5–2,5, ÷3 · LF 30–450 Hz, Kuhschwanz oder BELL · EQ IN · EQ → S/C |
+| **01 INPUT / FILTERS** | INPUT ±20 dB · HPF 16–350 Hz, 18 dB/Okt. (Linksanschlag = aus) · LPF 22–3 kHz, 12 dB/Okt. (Rechtsanschlag = aus) · Ø Phase · FLT › S/C (Filter nur im Sidechain) |
+| **02 EQUALISER** | HF 1,5–16 kHz ±15 dB, Kuhschwanz oder BELL · HMF 0,6–7 kHz, Q 0,5–2,5, ×3 · LMF 0,2–2,5 kHz, Q 0,5–2,5, ÷3 · LF 30–450 Hz, Kuhschwanz oder BELL · EQ IN · EQ › S/C |
 | **03 DYNAMICS** | Kompressor: RATIO 1:1–∞:1, THRESH +10…−20 dB, RELEASE 0,1–4 s, MIX, FAST ATK, PEAK · Gate/Expander: RANGE 0–40 dB, THRESH −30…+10 dB, RELEASE 0,1–4 s, HOLD 0–4 s, FAST ATK, EXP (1:2) · LED-Anzeigen COMP (orange) und GATE (grün) · DYN IN · DYN PRE EQ · EXT S/C |
 | **04 OUTPUT** | Pegelanzeigen IN/OUT (Balken = RMS, Linie = Spitze, Clip-LED – Klick löscht) · OUTPUT ±20 dB · WIDTH 0–200 % · DRIVE · AUTO GAIN · BYPASS |
 | **Untere Leiste** | undo / redo · A / B · Presets (‹ › und Liste) · Oversampling 1x / 2x / 4x |
