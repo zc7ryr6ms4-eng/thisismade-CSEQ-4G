@@ -143,6 +143,7 @@ jobs:
     needs: [linux, macos]
     runs-on: ubuntu-24.04
     steps:
+      - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with:
           path: dist
@@ -156,5 +157,21 @@ jobs:
           (cd all && zip -qry "../dist/thisismade-CSEQ-4G-$V-VST3-Linux-macOS.zip" Linux macOS)
       - uses: softprops/action-gh-release@v2
         with:
-          files: dist/*
+          files: |
+            dist/*.deb
+            dist/*.pkg
+            dist/*.zip
+            data/thisismade-CSEQ-4G.png
+          body: |
+            ![thisismade CSEQ-4G](https://raw.githubusercontent.com/${{ github.repository }}/${{ github.ref_name }}/data/thisismade-CSEQ-4G.png)
+
+            **thisismade CSEQ-4G ${{ github.ref_name }}** – Kanalzug im Stil der G-Series (Filter, 4-Band-EQ, Kompressor, Gate/Expander), VST3 + CLAP.
+
+            | System | Datei |
+            |---|---|
+            | Ubuntu / Pop!_OS (GNOME + COSMIC) | `.deb` → `sudo apt install ./thisismade-cseq-4g_*_amd64.deb` |
+            | macOS (nur Apple Silicon) | `.pkg` (ad-hoc signiert: beim ersten Öffnen Rechtsklick → Öffnen) |
+            | Beide Systeme ohne Installer | `…-VST3-Linux-macOS.zip` (Ordner Linux/ und macOS/) |
+
+            Details, Tests und bekannte Grenzen: [thisismade CSEQ-4G.md](https://github.com/${{ github.repository }}/blob/${{ github.ref_name }}/thisismade%20CSEQ-4G.md) · Lizenz GPLv3
           name: thisismade CSEQ-4G ${{ github.ref_name }}
