@@ -1,0 +1,94 @@
+name: Build
+
+on:
+  push:
+    branches: ["**"]
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Abhängigkeiten
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libgl-dev libjack-dev libx11-xcb-dev libxcb1-dev \
+            libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev libxcb-shape0-dev \
+            libxcb-xfixes0-dev xvfb
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - name: Signalprüfungen
+        run: cargo test -p cseq_dsp --release
+      - name: Plugin bauen
+        run: cargo xtask bundle thisismade_cseq_4g --release
+      - name: Version
+        id: v
+        run: echo "version=$(grep -m1 '^version' plugin/Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - name: pluginval (Stufe 5)
+        run: |
+          curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
+          unzip -q pluginval.zip
+          xvfb-run -a ./pluginval --strictness-level 5 --validate-in-process --output-dir pv-log \
+            --validate "target/bundled/thisismade CSEQ-4G.vst3"
+      - name: Debian-Paket
+        run: |
+          bash packaging/build-deb.sh "${{ steps.v.outputs.version }}"
+          sudo apt-get install -y "./dist/thisismade-cseq-4g_${{ steps.v.outputs.version }}_amd64.deb"
+          test -f "/usr/lib/vst3/thisismade CSEQ-4G.vst3/Contents/x86_64-linux/thisismade CSEQ-4G.so"
+          test -f "/usr/lib/clap/thisismade CSEQ-4G.clap"
+          ldd "/usr/lib/vst3/thisismade CSEQ-4G.vst3/Contents/x86_64-linux/thisismade CSEQ-4G.so" | tee ldd.txt
+          ! grep -q "not found" ldd.txt
+          sudo apt-get remove -y thisismade-cseq-4g
+          test ! -e "/usr/lib/vst3/thisismade CSEQ-4G.vst3"
+      - name: Linux-Zip
+        run: |
+          cd target/bundled
+          zip -qr "../../dist/thisismade-CSEQ-4G-${{ steps.v.outputs.version }}-linux-vst3-clap.zip" "thisismade CSEQ-4G.vst3" "thisismade CSEQ-4G.clap"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: linux
+          path: dist/*
+
+  macos:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: x86_64-apple-darwin,aarch64-apple-darwin
+      - uses: Swatinem/rust-cache@v2
+      - name: Plugin bauen (Universal)
+        run: cargo xtask bundle-universal thisismade_cseq_4g --release
+      - name: Version
+        id: v
+        run: echo "version=$(grep -m1 '^version' plugin/Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
+      - name: Installer
+        run: |
+          bash packaging/build-macos.sh "${{ steps.v.outputs.version }}"
+          lipo -info "target/bundled/thisismade CSEQ-4G.vst3/Contents/MacOS/thisismade CSEQ-4G"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: macos
+          path: dist/*
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [linux, macos]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/*
+          name: thisismade CSEQ-4G ${{ github.ref_name }}
