@@ -280,7 +280,7 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
     knob(ui, setter, &p.hpf, Pos2::new(85.0, 220.0), 29.0, "HPF", false);
     knob(ui, setter, &p.lpf, Pos2::new(85.0, 315.0), 29.0, "LPF", false);
     toggle(ui, setter, &p.phase, pill(24.0, 392.0, 40.0), "Ø");
-    toggle(ui, setter, &p.flt_sc, pill(70.0, 392.0, 80.0), "FLT → S/C");
+    toggle(ui, setter, &p.flt_sc, pill(70.0, 392.0, 80.0), "FLT › S/C");
 
     // 02 EQ
     section_title(&painter, 186.0, 76.0, "02", "EQUALISER · 4 BAND");
@@ -310,7 +310,7 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
     toggle(ui, setter, &p.lf_bell, pill(436.0, 407.0, 48.0), "BELL");
     text(&painter, Pos2::new(186.0, 512.0), Align2::LEFT_CENTER, "EQ", 10.0, LABEL);
     toggle(ui, setter, &p.eq_in, pill(186.0, 524.0, 64.0), "EQ IN");
-    toggle(ui, setter, &p.eq_sc, pill(256.0, 524.0, 80.0), "EQ → S/C");
+    toggle(ui, setter, &p.eq_sc, pill(256.0, 524.0, 80.0), "EQ › S/C");
 
     // 03 Dynamics
     section_title(&painter, 516.0, 76.0, "03", "DYNAMICS");
@@ -455,13 +455,20 @@ fn bottom_bar(ui: &mut Ui, painter: &Painter, params: &CseqParams, setter: &Para
             let pr = &PRESETS[i];
             let r = text(painter, Pos2::new(disp.min.x + 12.0, disp.center().y), Align2::LEFT_CENTER, pr.category, 12.0, ORANGE);
             text(painter, Pos2::new(r.max.x + 6.0, disp.center().y), Align2::LEFT_CENTER, &format!("· {}", pr.name), 12.0, BG);
-            text(painter, Pos2::new(disp.max.x - 12.0, disp.center().y), Align2::RIGHT_CENTER, &format!("{} / {} ▾", i + 1, n), 11.0, DOT);
+            text(painter, Pos2::new(disp.max.x - 24.0, disp.center().y), Align2::RIGHT_CENTER, &format!("{} / {}", i + 1, n), 11.0, DOT);
         }
         None => {
             text(painter, Pos2::new(disp.min.x + 12.0, disp.center().y), Align2::LEFT_CENTER, "Presets", 12.0, BG);
-            text(painter, Pos2::new(disp.max.x - 12.0, disp.center().y), Align2::RIGHT_CENTER, &format!("{n} ▾"), 11.0, DOT);
+            text(painter, Pos2::new(disp.max.x - 24.0, disp.center().y), Align2::RIGHT_CENTER, &format!("{n}"), 11.0, DOT);
         }
     }
+    // Aufklapp-Dreieck
+    let tc = Pos2::new(disp.max.x - 12.0, disp.center().y);
+    painter.add(egui::Shape::convex_polygon(
+        vec![Pos2::new(tc.x - 4.0, tc.y - 2.0), Pos2::new(tc.x + 4.0, tc.y - 2.0), Pos2::new(tc.x, tc.y + 3.0)],
+        DOT,
+        Stroke::NONE,
+    ));
     if resp.clicked() {
         st.menu = !st.menu;
     }

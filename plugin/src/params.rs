@@ -40,7 +40,7 @@ fn db_param(name: &str, min: f32, max: f32) -> FloatParam {
 fn hz_param(name: &str, default: f32, min: f32, max: f32) -> FloatParam {
     FloatParam::new(name, default, FloatRange::Skewed { min, max, factor: FloatRange::skew_factor(-1.5) })
         .with_smoother(SmoothingStyle::Logarithmic(30.0))
-        .with_value_to_string(formatters::v2s_f32_hz_then_khz(1))
+        .with_value_to_string(formatters::v2s_f32_hz_then_khz(0))
         .with_string_to_value(formatters::s2v_f32_hz_then_khz())
 }
 

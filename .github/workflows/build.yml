@@ -42,7 +42,7 @@ jobs:
         continue-on-error: true
         run: |
           mkdir -p dist
-          sudo apt-get install -y xserver-xorg-core xserver-xorg-video-dummy imagemagick x11-utils
+          sudo apt-get install -y xserver-xorg-core xserver-xorg-video-dummy imagemagick x11-utils xdotool
           # Nur für dieses Testbild: nih-plug-Kopie ohne sRGB-Anforderung (Software-OpenGL kennt sie nicht)
           git clone -q https://github.com/robbert-vdh/nih-plug.git /tmp/nih-plug
           git -C /tmp/nih-plug checkout -q de421011f41a6d10fc8c7a6084e4f4dee0143683
@@ -57,7 +57,12 @@ jobs:
           sleep 12
           xwininfo -root -tree | tee -a dist/standalone.log || true
           import -window root dist/screen-full.png
-          convert dist/screen-full.png -trim +repage dist/thisismade-CSEQ-4G.png || true
+          convert dist/screen-full.png -crop 1120x680+0+0 +repage dist/thisismade-CSEQ-4G.png || true
+          # Preset weiterschalten (›) und Liste öffnen
+          xdotool mousemove 603 652 click 1; sleep 1; xdotool click 1; sleep 2
+          import -window root -crop 1120x680+0+0 +repage dist/test-preset.png
+          xdotool mousemove 430 652 click 1; sleep 2
+          import -window root -crop 1120x680+0+0 +repage dist/test-menu.png
           kill %2 || true
       - name: Debian-Paket
         run: |
