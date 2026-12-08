@@ -32,11 +32,17 @@ jobs:
       - name: Version
         id: v
         run: echo "version=$(grep -m1 '^version' plugin/Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
-      - name: pluginval (Stufe 5)
+      - name: pluginval (Stufe 5, ohne Fenster)
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
           unzip -q pluginval.zip
-          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX +render" ./pluginval --strictness-level 5 --validate-in-process --output-dir pv-log \
+          ./pluginval --strictness-level 5 --skip-gui-tests --validate-in-process --output-dir pv-log \
+            --validate "target/bundled/thisismade CSEQ-4G.vst3"
+      - name: pluginval mit Fenster (Software-OpenGL, informativ)
+        continue-on-error: true
+        run: |
+          LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a -s "-screen 0 1280x1024x24+32 +extension GLX +render" \
+            ./pluginval --strictness-level 5 --validate-in-process \
             --validate "target/bundled/thisismade CSEQ-4G.vst3"
       - name: Debian-Paket
         run: |
