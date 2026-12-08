@@ -94,17 +94,21 @@ jobs:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
         with:
-          targets: x86_64-apple-darwin,aarch64-apple-darwin
+          targets: aarch64-apple-darwin
       - uses: Swatinem/rust-cache@v2
-      - name: Plugin bauen (Universal)
-        run: cargo xtask bundle-universal thisismade_cseq_4g --release
+      - name: Plugin bauen (Apple Silicon)
+        run: cargo xtask bundle thisismade_cseq_4g --release --target aarch64-apple-darwin
       - name: Version
         id: v
         run: echo "version=$(grep -m1 '^version' plugin/Cargo.toml | cut -d'"' -f2)" >> "$GITHUB_OUTPUT"
       - name: Installer
         run: |
           bash packaging/build-macos.sh "${{ steps.v.outputs.version }}"
-          lipo -info "target/bundled/thisismade CSEQ-4G.vst3/Contents/MacOS/thisismade CSEQ-4G"
+          lipo -info "target/bundled/thisismade CSEQ-4G.vst3/Contents/MacOS/thisismade CSEQ-4G" | tee arch.txt
+          grep -q "arm64" arch.txt && ! grep -q "x86_64" arch.txt
+          cd target/bundled
+          codesign --force --deep --sign - "thisismade CSEQ-4G.vst3" "thisismade CSEQ-4G.clap"
+          zip -qry "../../dist/thisismade-CSEQ-4G-${{ steps.v.outputs.version }}-macOS-vst3-clap.zip" "thisismade CSEQ-4G.vst3" "thisismade CSEQ-4G.clap"
       - uses: actions/upload-artifact@v4
         with:
           name: macos-${{ matrix.os }}
@@ -119,6 +123,13 @@ jobs:
         with:
           path: out
           merge-multiple: true
+      - name: Gesamt-Zip (Linux + macOS)
+        run: |
+          V=$(ls out/*_amd64.deb | sed -E 's/.*_([0-9.]+)_amd64.deb/\1/')
+          mkdir -p all/Linux all/macOS
+          (cd all/Linux && unzip -q ../../out/thisismade-CSEQ-4G-$V-linux-vst3-clap.zip)
+          (cd all/macOS && unzip -q ../../out/thisismade-CSEQ-4G-$V-macOS-vst3-clap.zip)
+          (cd all && zip -qry "../out/thisismade-CSEQ-4G-$V-VST3-Linux-macOS.zip" Linux macOS)
       - name: Auf Zweig builds ablegen
         run: |
           cd out
@@ -136,6 +147,13 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+      - name: Gesamt-Zip (Linux + macOS)
+        run: |
+          V=$(ls dist/*_amd64.deb | sed -E 's/.*_([0-9.]+)_amd64.deb/\1/')
+          mkdir -p all/Linux all/macOS
+          (cd all/Linux && unzip -q ../../dist/thisismade-CSEQ-4G-$V-linux-vst3-clap.zip)
+          (cd all/macOS && unzip -q ../../dist/thisismade-CSEQ-4G-$V-macOS-vst3-clap.zip)
+          (cd all && zip -qry "../dist/thisismade-CSEQ-4G-$V-VST3-Linux-macOS.zip" Linux macOS)
       - uses: softprops/action-gh-release@v2
         with:
           files: dist/*

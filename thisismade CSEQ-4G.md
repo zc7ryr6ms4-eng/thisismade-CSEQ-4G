@@ -13,7 +13,12 @@
 |---|---|---|
 | Ubuntu / Pop!_OS (GNOME und COSMIC) | `thisismade-cseq-4g_1.0.0_amd64.deb` | `sudo apt install ./thisismade-cseq-4g_1.0.0_amd64.deb` → `/usr/lib/vst3`, `/usr/lib/clap` |
 | Linux ohne Paket | `thisismade-CSEQ-4G-1.0.0-linux-vst3-clap.zip` | nach `~/.vst3/` bzw. `~/.clap/` entpacken |
-| macOS (Intel + Apple Silicon) | `thisismade-CSEQ-4G-1.0.0-macOS.pkg` | doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
+| macOS (nur Apple Silicon, M1 und neuer) | `thisismade-CSEQ-4G-1.0.0-macOS.pkg` | doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
+| macOS ohne Installer | `thisismade-CSEQ-4G-1.0.0-macOS-vst3-clap.zip` | nach `~/Library/Audio/Plug-Ins/VST3` bzw. `/CLAP` kopieren |
+| Beide Systeme | `thisismade-CSEQ-4G-1.0.0-VST3-Linux-macOS.zip` | Ordner `Linux/` und `macOS/`, je VST3 und CLAP |
+
+Eine VST3 ist ein Ordner mit einem Programmteil für genau ein System und einen Prozessor; deshalb gibt es je eine Fassung
+für Linux (x86-64) und macOS (Apple Silicon). Intel-Macs werden nicht unterstützt.
 
 GNOME und COSMIC brauchen keine getrennten Fassungen: Das Plugin läuft im Fenster der DAW (X11/XWayland), nicht als
 eigenes Desktop-Programm.

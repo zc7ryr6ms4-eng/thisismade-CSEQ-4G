@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Baut den macOS-Installer (.pkg, Intel + Apple Silicon) aus target/bundled.
+# Baut den macOS-Installer (.pkg, nur Apple Silicon) aus target/bundled.
 # Aufruf: packaging/build-macos.sh <version>
 set -euo pipefail
 
@@ -27,7 +27,7 @@ cat > "$WORK/distribution.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
   <title>thisismade CSEQ-4G $VERSION</title>
-  <options customize="allow" require-scripts="false" hostArchitectures="x86_64,arm64"/>
+  <options customize="allow" require-scripts="false" hostArchitectures="arm64"/>
   <domains enable_localSystem="true"/>
   <choices-outline>
     <line choice="vst3"/>
