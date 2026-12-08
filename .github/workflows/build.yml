@@ -22,7 +22,7 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y libasound2-dev libgl-dev libjack-dev libx11-xcb-dev libxcb1-dev \
             libxcb-dri2-0-dev libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev libxcb-shape0-dev \
-            libxcb-xfixes0-dev xvfb
+            libxcb-xfixes0-dev xvfb libgl1-mesa-dri mesa-utils
       - uses: dtolnay/rust-toolchain@stable
       - uses: Swatinem/rust-cache@v2
       - name: Signalprüfungen
@@ -36,7 +36,7 @@ jobs:
         run: |
           curl -sSL -o pluginval.zip https://github.com/Tracktion/pluginval/releases/latest/download/pluginval_Linux.zip
           unzip -q pluginval.zip
-          xvfb-run -a ./pluginval --strictness-level 5 --validate-in-process --output-dir pv-log \
+          xvfb-run -a -s "-screen 0 1280x1024x24 +extension GLX +render" ./pluginval --strictness-level 5 --validate-in-process --output-dir pv-log \
             --validate "target/bundled/thisismade CSEQ-4G.vst3"
       - name: Debian-Paket
         run: |
@@ -58,7 +58,11 @@ jobs:
           path: dist/*
 
   macos:
-    runs-on: macos-14
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15]
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -76,7 +80,7 @@ jobs:
           lipo -info "target/bundled/thisismade CSEQ-4G.vst3/Contents/MacOS/thisismade CSEQ-4G"
       - uses: actions/upload-artifact@v4
         with:
-          name: macos
+          name: macos-${{ matrix.os }}
           path: dist/*
 
   release:
