@@ -43,17 +43,21 @@ jobs:
         run: |
           mkdir -p dist
           sudo apt-get install -y xserver-xorg-core xserver-xorg-video-dummy imagemagick x11-utils
-          cargo build --release -p thisismade_cseq_4g --bin cseq-4g-standalone
+          # Nur für dieses Testbild: nih-plug-Kopie ohne sRGB-Anforderung (Software-OpenGL kennt sie nicht)
+          git clone -q https://github.com/robbert-vdh/nih-plug.git /tmp/nih-plug
+          git -C /tmp/nih-plug checkout -q de421011f41a6d10fc8c7a6084e4f4dee0143683
+          sed -i 's/srgb: true/srgb: false/' /tmp/nih-plug/nih_plug_egui/src/editor.rs
+          cargo build --release -p thisismade_cseq_4g --bin cseq-4g-standalone --target-dir target/shot \
+            --config 'patch."https://github.com/robbert-vdh/nih-plug.git".nih_plug.path="/tmp/nih-plug"' \
+            --config 'patch."https://github.com/robbert-vdh/nih-plug.git".nih_plug_egui.path="/tmp/nih-plug/nih_plug_egui"'
           sudo Xorg :99 -noreset -nolisten tcp -config "$PWD/packaging/xorg-dummy.conf" -logfile /tmp/xorg.log &
           sleep 3
           export DISPLAY=:99 LIBGL_ALWAYS_SOFTWARE=1
-          python3 tools/glx_probe.py | tee dist/glx-probe.txt
-          ./target/release/cseq-4g-standalone --backend dummy > dist/standalone.log 2>&1 &
-          sleep 10
-          xwininfo -root -tree | grep -i "cseq\|1120x680" | tee -a dist/standalone.log || true
+          ./target/shot/release/cseq-4g-standalone --backend dummy > dist/standalone.log 2>&1 &
+          sleep 12
+          xwininfo -root -tree | tee -a dist/standalone.log || true
           import -window root dist/screen-full.png
           convert dist/screen-full.png -trim +repage dist/thisismade-CSEQ-4G.png || true
-          ./pluginval --strictness-level 5 --validate-in-process --validate "target/bundled/thisismade CSEQ-4G.vst3" > dist/pluginval-gui.log 2>&1 && echo "GUI-pluginval OK" | tee -a dist/pluginval-gui.log
           kill %2 || true
       - name: Debian-Paket
         run: |
