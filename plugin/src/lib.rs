@@ -23,6 +23,8 @@ pub struct SharedMeters {
     pub comp_gr: AtomicF32,
     pub gate_gr: AtomicF32,
     pub stereo: AtomicBool,
+    /// Abtastrate der Verarbeitung (mit Oversampling), für die EQ-Grafik
+    pub fs: AtomicF32,
 }
 
 const BLOCK: usize = 32;
@@ -109,6 +111,7 @@ impl Cseq {
 
     fn rebuild(&mut self, factor: usize) {
         self.proc = Processor::new(self.fs as f64, factor);
+        self.meters.fs.store(self.fs * factor as f32, Ordering::Relaxed);
         let s = self.settings(0);
         self.proc.set(&s);
     }

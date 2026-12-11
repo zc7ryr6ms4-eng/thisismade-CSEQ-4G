@@ -1,4 +1,4 @@
-# thisismade CSEQ-G – Version 1.1.0
+# thisismade CSEQ-G – Version 1.2.0
 
 **Kanalzug (Channel Strip) im Stil der G-Series-Konsole** als **VST3**- und **CLAP**-Plugin, geschrieben in **Rust** mit
 [nih-plug](https://github.com/robbert-vdh/nih-plug) und egui. Aussehen im thisismade-Design (wie VCA-1 und Orange VCA-1).
@@ -7,6 +7,16 @@
 - Lizenz: **GPLv3** (die VST3-Anbindung von nih-plug steht unter GPLv3, deshalb gilt sie für das ganze Plugin)
 - Der Name **thisismade CSEQ-G** gilt für dieses Plugin durchgehend
 - Vorschaubild: `data/thisismade-CSEQ-G.png` (echtes Bildschirmfoto der Testfassung, Preset „VOCAL · Pop Lead Upfront")
+
+## Neu in 1.2.0
+
+- **05 EQ GRAPH** unten: Frequenzgang von Filtern und EQ als Kurve (20 Hz – 20 kHz, ±18 dB) mit Punkten für
+  HPF, LF, LMF, HMF, HF und LPF. Reine Anzeige, kein Analyzer. Gezeigt wird der tatsächliche Verlauf bei der
+  laufenden Abtastrate und dem gewählten Oversampling
+- Fenster dafür höher: 1120 × 860 (vorher 1120 × 680)
+- Farbige Knöpfe wie am Vorbild: HF pink, HMF grün, LMF blau, LF dunkelgrau, Gate/Expander grün, Width blau,
+  Drive rot; Filter, Input, Kompressor und Output bleiben weiß
+- Klang unverändert
 
 ## Neu in 1.1.0
 
@@ -20,11 +30,11 @@
 
 | System | Datei | Installation |
 |---|---|---|
-| Ubuntu / Pop!_OS (GNOME und COSMIC) | `thisismade-cseq-g_1.1.0_amd64.deb` | `sudo apt install ./thisismade-cseq-g_1.1.0_amd64.deb` → `/usr/lib/vst3`, `/usr/lib/clap` |
-| Linux ohne Paket | `thisismade-CSEQ-G-1.1.0-linux-vst3-clap.zip` | nach `~/.vst3/` bzw. `~/.clap/` entpacken |
-| macOS (nur Apple Silicon, M1 und neuer) | `thisismade-CSEQ-G-1.1.0-macOS.pkg` | doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
-| macOS ohne Installer | `thisismade-CSEQ-G-1.1.0-macOS-vst3-clap.zip` | nach `~/Library/Audio/Plug-Ins/VST3` bzw. `/CLAP` kopieren |
-| Beide Systeme | `thisismade-CSEQ-G-1.1.0-VST3-Linux-macOS.zip` | Ordner `Linux/` und `macOS/`, je VST3 und CLAP |
+| Ubuntu / Pop!_OS (GNOME und COSMIC) | `thisismade-cseq-g_1.2.0_amd64.deb` | `sudo apt install ./thisismade-cseq-g_1.2.0_amd64.deb` → `/usr/lib/vst3`, `/usr/lib/clap` |
+| Linux ohne Paket | `thisismade-CSEQ-G-1.2.0-linux-vst3-clap.zip` | nach `~/.vst3/` bzw. `~/.clap/` entpacken |
+| macOS (nur Apple Silicon, M1 und neuer) | `thisismade-CSEQ-G-1.2.0-macOS.pkg` | doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
+| macOS ohne Installer | `thisismade-CSEQ-G-1.2.0-macOS-vst3-clap.zip` | nach `~/Library/Audio/Plug-Ins/VST3` bzw. `/CLAP` kopieren |
+| Beide Systeme | `thisismade-CSEQ-G-1.2.0-VST3-Linux-macOS.zip` | Ordner `Linux/` und `macOS/`, je VST3 und CLAP |
 
 Eine VST3 ist ein Ordner mit einem Programmteil für genau ein System und einen Prozessor; deshalb gibt es je eine Fassung
 für Linux (x86-64) und macOS (Apple Silicon). Intel-Macs werden nicht unterstützt.
@@ -40,6 +50,7 @@ eigenes Desktop-Programm.
 | **02 EQUALISER** | HF 1,5–16 kHz ±15 dB, Kuhschwanz oder BELL · HMF 0,6–7 kHz, Q 0,5–2,5, ×3 · LMF 0,2–2,5 kHz, Q 0,5–2,5, ÷3 · LF 30–450 Hz, Kuhschwanz oder BELL · EQ IN · EQ › S/C |
 | **03 DYNAMICS** | Kompressor: RATIO 1:1–∞:1, THRESH +10…−20 dB, RELEASE 0,1–4 s, MIX, FAST ATK, PEAK · Gate/Expander: RANGE 0–40 dB, THRESH −30…+10 dB, RELEASE 0,1–4 s, HOLD 0–4 s, FAST ATK, EXP (1:2) · LED-Anzeigen COMP (orange) und GATE (grün) · DYN IN · DYN PRE EQ · EXT S/C |
 | **04 OUTPUT** | Pegelanzeigen IN/OUT (Balken = RMS, Linie = Spitze, Clip-LED – Klick löscht) · OUTPUT ±20 dB · WIDTH 0–200 % · DRIVE · AUTO GAIN · BYPASS |
+| **05 EQ GRAPH** | Kurve aus Filtern und EQ im Audioweg, Punkte in der Farbe ihres Bandes (nur Anzeige) |
 | **Untere Leiste** | undo / redo · A / B · Presets (‹ › und Liste) · Oversampling 1x / 2x / 4x |
 
 Ziehen nach oben/unten ändert einen Regler, Shift = fein, Mausrad, Doppelklick = Grundstellung.
@@ -71,7 +82,7 @@ und kein Abgleich mit Hardware oder dem SSL-Plugin**:
 | `dsp/` | Klangteil ohne Abhängigkeiten (Filter, EQ, Dynamik, Oversampling) und `dsp/tests/signal.rs` |
 | `plugin/src/lib.rs` | Plugin, Parameter-Abgleich, Anzeigen |
 | `plugin/src/params.rs` | Parameter |
-| `plugin/src/editor.rs` | Oberfläche (1120 × 680), Presets, Undo/Redo, A/B |
+| `plugin/src/editor.rs` | Oberfläche (1120 × 860), EQ-Grafik, Presets, Undo/Redo, A/B |
 | `plugin/src/presets.rs` | Werkspresets (erzeugt) |
 | `packaging/build-deb.sh`, `packaging/build-macos.sh` | Debian-Paket, macOS-Installer |
 | `plugin/src/main.rs` | Standalone-Testfassung (für Fenstertest und Bildschirmfoto) |

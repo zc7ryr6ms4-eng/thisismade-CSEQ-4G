@@ -1,4 +1,4 @@
-//! Oberfläche des CSEQ-G im thisismade-Design (Fenster 1120 × 680).
+//! Oberfläche des CSEQ-G im thisismade-Design (Fenster 1120 × 860).
 
 use nih_plug::prelude::*;
 use nih_plug_egui::create_egui_editor;
@@ -9,11 +9,12 @@ use std::sync::atomic::Ordering;
 use std::sync::Arc;
 
 use crate::params::Oversampling;
+use cseq_dsp::eq::{Eq, EqSettings, FilterSettings, Filters};
 use crate::presets::PRESETS;
 use crate::{CseqParams, SharedMeters};
 
 pub const WINDOW_W: u32 = 1120;
-pub const WINDOW_H: u32 = 680;
+pub const WINDOW_H: u32 = 860;
 
 const BG: Color32 = Color32::from_rgb(0xF3, 0xF3, 0xF1);
 const LINE: Color32 = Color32::from_rgb(0xC9, 0xC9, 0xC7);
@@ -28,6 +29,20 @@ const GREEN: Color32 = Color32::from_rgb(0x3F, 0xB4, 0x5A);
 const LED_OFF: Color32 = Color32::from_rgb(0x3A, 0x34, 0x32);
 const TRACK: Color32 = Color32::from_rgb(0x2A, 0x24, 0x22);
 const SHADOW: Color32 = Color32::from_rgba_premultiplied(0, 0, 0, 28);
+
+/// Knopffarbe: (Kappe, Rand, Zeiger)
+type Cap = (Color32, Color32, Color32);
+const CAP_WHITE: Cap = (KEY, LINE, ORANGE);
+const CAP_PINK: Cap = (Color32::from_rgb(0xC2, 0x57, 0x8F), Color32::from_rgb(0x9C, 0x3F, 0x70), KEY);
+const CAP_GREEN: Cap = (Color32::from_rgb(0x3E, 0x8F, 0x5A), Color32::from_rgb(0x2D, 0x6E, 0x44), KEY);
+const CAP_BLUE: Cap = (Color32::from_rgb(0x2F, 0x7F, 0xD0), Color32::from_rgb(0x22, 0x63, 0xA6), KEY);
+const CAP_DARK: Cap = (Color32::from_rgb(0x3A, 0x3A, 0x3C), Color32::from_rgb(0x1C, 0x1C, 0x1E), KEY);
+const CAP_RED: Cap = (Color32::from_rgb(0xC8, 0x32, 0x3A), Color32::from_rgb(0x9E, 0x24, 0x2B), KEY);
+// Punktfarben in der EQ-Grafik (heller, für das dunkle Display)
+const DOT_HF: Color32 = Color32::from_rgb(0xD5, 0x6A, 0xA2);
+const DOT_HMF: Color32 = Color32::from_rgb(0x4F, 0xAE, 0x70);
+const DOT_LMF: Color32 = Color32::from_rgb(0x4A, 0x97, 0xE6);
+const DOT_LF: Color32 = Color32::from_rgb(0x9A, 0x9A, 0x98);
 
 const GR_STEPS: [f32; 10] = [1.0, 2.0, 3.0, 4.0, 6.0, 8.0, 10.0, 14.0, 20.0, 30.0];
 /// Nicht in A/B, Undo und Presets einbezogen.
@@ -144,6 +159,11 @@ fn dir(t: f32) -> Vec2 {
 }
 
 fn knob(ui: &mut Ui, setter: &ParamSetter, p: &FloatParam, c: Pos2, r: f32, label: &str, bipolar: bool) {
+    knob_c(ui, setter, p, c, r, label, bipolar, CAP_WHITE);
+}
+
+#[allow(clippy::too_many_arguments)]
+fn knob_c(ui: &mut Ui, setter: &ParamSetter, p: &FloatParam, c: Pos2, r: f32, label: &str, bipolar: bool, cap: Cap) {
     let rect = Rect::from_center_size(c, Vec2::splat(r * 2.0));
     let resp = ui.interact(rect, ui.id().with(p.name()), Sense::click_and_drag());
     if resp.drag_started() {
@@ -186,10 +206,10 @@ fn knob(ui: &mut Ui, setter: &ParamSetter, p: &FloatParam, c: Pos2, r: f32, labe
     }
     let br = r - 8.0;
     painter.circle_filled(c + Vec2::new(0.0, 1.5), br, SHADOW);
-    painter.circle_filled(c, br, KEY);
-    painter.circle_stroke(c, br, Stroke::new(1.0, LINE));
+    painter.circle_filled(c, br, cap.0);
+    painter.circle_stroke(c, br, Stroke::new(1.0, cap.1));
     let d = dir(v);
-    painter.line_segment([c + d * (br - 3.0), c + d * (br - 14.0)], Stroke::new(2.5, ORANGE));
+    painter.line_segment([c + d * (br - 3.0), c + d * (br - 14.0)], Stroke::new(2.5, cap.2));
 
     text(painter, Pos2::new(c.x, c.y + r + 8.0), Align2::CENTER_CENTER, label, 10.0, LABEL);
     let value = p.normalized_value_to_string(v, true);
@@ -256,6 +276,7 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
     // Rahmenlinien
     painter.line_segment([Pos2::new(0.0, 60.0), Pos2::new(w, 60.0)], Stroke::new(1.0, LINE));
     painter.line_segment([Pos2::new(0.0, 624.0), Pos2::new(w, 624.0)], Stroke::new(1.0, LINE));
+    painter.line_segment([Pos2::new(0.0, 804.0), Pos2::new(w, 804.0)], Stroke::new(1.0, LINE));
     for x in [170.0, 500.0, 830.0] {
         painter.line_segment([Pos2::new(x, 60.0), Pos2::new(x, 624.0)], Stroke::new(1.0, LINE));
     }
@@ -294,19 +315,19 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
     }
     let kx = [256.0, 322.0, 388.0];
     let kr = 27.0;
-    knob(ui, setter, &p.hf_gain, Pos2::new(kx[0], 126.0), kr, "GAIN", true);
-    knob(ui, setter, &p.hf_freq, Pos2::new(kx[1], 126.0), kr, "FREQ", false);
+    knob_c(ui, setter, &p.hf_gain, Pos2::new(kx[0], 126.0), kr, "GAIN", true, CAP_PINK);
+    knob_c(ui, setter, &p.hf_freq, Pos2::new(kx[1], 126.0), kr, "FREQ", false, CAP_PINK);
     toggle(ui, setter, &p.hf_bell, pill(436.0, 113.0, 48.0), "BELL");
-    knob(ui, setter, &p.hmf_gain, Pos2::new(kx[0], 224.0), kr, "GAIN", true);
-    knob(ui, setter, &p.hmf_freq, Pos2::new(kx[1], 224.0), kr, "FREQ", false);
-    knob(ui, setter, &p.hmf_q, Pos2::new(kx[2], 224.0), kr, "Q", false);
+    knob_c(ui, setter, &p.hmf_gain, Pos2::new(kx[0], 224.0), kr, "GAIN", true, CAP_GREEN);
+    knob_c(ui, setter, &p.hmf_freq, Pos2::new(kx[1], 224.0), kr, "FREQ", false, CAP_GREEN);
+    knob_c(ui, setter, &p.hmf_q, Pos2::new(kx[2], 224.0), kr, "Q", false, CAP_GREEN);
     toggle(ui, setter, &p.hmf_x3, pill(436.0, 211.0, 48.0), "×3");
-    knob(ui, setter, &p.lmf_gain, Pos2::new(kx[0], 322.0), kr, "GAIN", true);
-    knob(ui, setter, &p.lmf_freq, Pos2::new(kx[1], 322.0), kr, "FREQ", false);
-    knob(ui, setter, &p.lmf_q, Pos2::new(kx[2], 322.0), kr, "Q", false);
+    knob_c(ui, setter, &p.lmf_gain, Pos2::new(kx[0], 322.0), kr, "GAIN", true, CAP_BLUE);
+    knob_c(ui, setter, &p.lmf_freq, Pos2::new(kx[1], 322.0), kr, "FREQ", false, CAP_BLUE);
+    knob_c(ui, setter, &p.lmf_q, Pos2::new(kx[2], 322.0), kr, "Q", false, CAP_BLUE);
     toggle(ui, setter, &p.lmf_d3, pill(436.0, 309.0, 48.0), "÷3");
-    knob(ui, setter, &p.lf_gain, Pos2::new(kx[0], 420.0), kr, "GAIN", true);
-    knob(ui, setter, &p.lf_freq, Pos2::new(kx[1], 420.0), kr, "FREQ", false);
+    knob_c(ui, setter, &p.lf_gain, Pos2::new(kx[0], 420.0), kr, "GAIN", true, CAP_DARK);
+    knob_c(ui, setter, &p.lf_freq, Pos2::new(kx[1], 420.0), kr, "FREQ", false, CAP_DARK);
     toggle(ui, setter, &p.lf_bell, pill(436.0, 407.0, 48.0), "BELL");
     text(&painter, Pos2::new(186.0, 512.0), Align2::LEFT_CENTER, "EQ", 10.0, LABEL);
     toggle(ui, setter, &p.eq_in, pill(186.0, 524.0, 64.0), "EQ IN");
@@ -329,10 +350,10 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
     dotted_h(&painter, 516.0, 814.0, 246.0);
     // Gate / Expander
     text(&painter, Pos2::new(516.0, 262.0), Align2::LEFT_CENTER, "GATE / EXPANDER", 12.0, TEXT);
-    knob(ui, setter, &p.g_range, Pos2::new(dx[0], 302.0), kr, "RANGE", false);
-    knob(ui, setter, &p.g_thr, Pos2::new(dx[1], 302.0), kr, "THRESH", false);
-    knob(ui, setter, &p.g_rel, Pos2::new(dx[2], 302.0), kr, "RELEASE", false);
-    knob(ui, setter, &p.g_hold, Pos2::new(dx[3], 302.0), kr, "HOLD", false);
+    knob_c(ui, setter, &p.g_range, Pos2::new(dx[0], 302.0), kr, "RANGE", false, CAP_GREEN);
+    knob_c(ui, setter, &p.g_thr, Pos2::new(dx[1], 302.0), kr, "THRESH", false, CAP_GREEN);
+    knob_c(ui, setter, &p.g_rel, Pos2::new(dx[2], 302.0), kr, "RELEASE", false, CAP_GREEN);
+    knob_c(ui, setter, &p.g_hold, Pos2::new(dx[3], 302.0), kr, "HOLD", false, CAP_GREEN);
     toggle(ui, setter, &p.g_fast, pill(516.0, 368.0, 74.0), "FAST ATK");
     toggle(ui, setter, &p.g_exp, pill(596.0, 368.0, 48.0), "EXP");
     gr_meter(&painter, 778.0, 260.0, "GATE", gate_gr, GREEN);
@@ -347,14 +368,121 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
     section_title(&painter, 846.0, 76.0, "04", "OUTPUT");
     io_meters(ui, &painter, meters);
     knob(ui, setter, &p.output, Pos2::new(900.0, 376.0), 29.0, "OUTPUT", true);
-    knob(ui, setter, &p.width, Pos2::new(975.0, 376.0), 29.0, "WIDTH", true);
-    knob(ui, setter, &p.drive, Pos2::new(1050.0, 376.0), 29.0, "DRIVE", false);
+    knob_c(ui, setter, &p.width, Pos2::new(975.0, 376.0), 29.0, "WIDTH", true, CAP_BLUE);
+    knob_c(ui, setter, &p.drive, Pos2::new(1050.0, 376.0), 29.0, "DRIVE", false, CAP_RED);
     toggle(ui, setter, &p.auto_gain, pill(858.0, 448.0, 90.0), "AUTO GAIN");
     toggle(ui, setter, &p.bypass, pill(954.0, 448.0, 80.0), "BYPASS");
     text(&painter, Pos2::new(846.0, 600.0), Align2::LEFT_CENTER, "Doppelklick: Grundstellung · Shift: fein", 10.0, LABEL);
 
+    eq_graph(&painter, params, meters);
     bottom_bar(ui, &painter, params, setter, st);
     track_undo(ui.ctx(), params, st);
+}
+
+/// 05 EQ GRAPH: Frequenzgang von Filtern und EQ im Audioweg (reine Anzeige).
+fn eq_graph(painter: &Painter, p: &CseqParams, meters: &SharedMeters) {
+    section_title(painter, 12.0, 642.0, "05", "EQ GRAPH");
+    text(painter, Pos2::new(12.0, 666.0), Align2::LEFT_CENTER, "Kurve aus Filtern und EQ", 10.0, LABEL);
+    text(painter, Pos2::new(12.0, 680.0), Align2::LEFT_CENTER, "20 Hz – 20 kHz · ±18 dB", 10.0, LABEL);
+
+    let disp = Rect::from_min_max(Pos2::new(172.0, 638.0), Pos2::new(1104.0, 790.0));
+    painter.rect_filled(disp, CornerRadius::same(10), DISPLAY);
+    let plot = Rect::from_min_max(Pos2::new(190.0, 650.0), Pos2::new(1086.0, 770.0));
+
+    let mut fs = meters.fs.load(Ordering::Relaxed) as f64;
+    if fs < 8000.0 {
+        fs = 48000.0;
+    }
+    let v = |x: &FloatParam| x.value() as f64;
+    let fset = FilterSettings { hpf_hz: v(&p.hpf), lpf_hz: v(&p.lpf) };
+    let eset = EqSettings {
+        hf_gain: v(&p.hf_gain),
+        hf_freq: v(&p.hf_freq),
+        hf_bell: p.hf_bell.value(),
+        hmf_gain: v(&p.hmf_gain),
+        hmf_freq: v(&p.hmf_freq),
+        hmf_q: v(&p.hmf_q),
+        hmf_x3: p.hmf_x3.value(),
+        lmf_gain: v(&p.lmf_gain),
+        lmf_freq: v(&p.lmf_freq),
+        lmf_q: v(&p.lmf_q),
+        lmf_d3: p.lmf_d3.value(),
+        lf_gain: v(&p.lf_gain),
+        lf_freq: v(&p.lf_freq),
+        lf_bell: p.lf_bell.value(),
+    };
+    let mut filt = Filters::default();
+    filt.update(fs, &fset);
+    let mut eq = Eq::default();
+    eq.update(fs, &eset);
+    let use_filt = !p.flt_sc.value();
+    let use_eq = p.eq_in.value() && !p.eq_sc.value();
+    let nyq = fs * 0.499;
+    let resp = |f: f64| -> f32 {
+        let f = f.min(nyq);
+        let mut m = 1.0;
+        if use_filt {
+            m *= filt.magnitude(fs, f);
+        }
+        if use_eq {
+            m *= eq.magnitude(fs, f);
+        }
+        (20.0 * m.max(1e-6).log10()) as f32
+    };
+    let xof = |f: f64| plot.min.x + ((f / 20.0).log10() / 3.0) as f32 * plot.width();
+    let mid = plot.center().y;
+    let yof = |db: f32| mid - db.clamp(-18.0, 18.0) / 18.0 * plot.height() / 2.0;
+
+    // Raster
+    for (f, l) in [(20.0, "20"), (50.0, "50"), (100.0, "100"), (200.0, "200"), (500.0, "500"), (1000.0, "1k"), (2000.0, "2k"), (5000.0, "5k"), (10000.0, "10k"), (20000.0, "20k")] {
+        let x = xof(f);
+        painter.line_segment([Pos2::new(x, plot.min.y), Pos2::new(x, plot.max.y)], Stroke::new(1.0, TRACK));
+        text(painter, Pos2::new(x, plot.max.y + 10.0), Align2::CENTER_CENTER, l, 9.0, DOT);
+    }
+    for d in [12.0f32, 6.0, 0.0, -6.0, -12.0] {
+        let y = yof(d);
+        painter.line_segment([Pos2::new(plot.min.x, y), Pos2::new(plot.max.x, y)], Stroke::new(1.0, if d == 0.0 { LED_OFF } else { TRACK }));
+        let l = if d > 0.0 { format!("+{d}") } else if d < 0.0 { format!("−{}", -d) } else { "0".to_string() };
+        text(painter, Pos2::new(plot.max.x - 4.0, y - 6.0), Align2::RIGHT_CENTER, &l, 9.0, DOT);
+    }
+
+    // Kurve mit Fläche
+    const N: usize = 240;
+    let pts: Vec<Pos2> = (0..=N)
+        .map(|i| {
+            let f = 20.0 * 10f64.powf(3.0 * i as f64 / N as f64);
+            Pos2::new(xof(f), yof(resp(f)))
+        })
+        .collect();
+    let fill = Color32::from_rgba_unmultiplied(0xFD, 0x69, 0x00, 46);
+    for w in pts.windows(2) {
+        painter.add(egui::Shape::convex_polygon(
+            vec![w[0], w[1], Pos2::new(w[1].x, mid), Pos2::new(w[0].x, mid)],
+            fill,
+            Stroke::NONE,
+        ));
+    }
+    painter.add(egui::Shape::line(pts, Stroke::new(2.0, ORANGE)));
+
+    // Punkte der Bänder
+    let bands = [
+        ("HPF", fset.hpf_hz, BG, use_filt && fset.hpf_on()),
+        ("LF", eset.lf_freq, DOT_LF, use_eq),
+        ("LMF", eset.lmf_center(), DOT_LMF, use_eq),
+        ("HMF", eset.hmf_center(), DOT_HMF, use_eq),
+        ("HF", eset.hf_freq, DOT_HF, use_eq),
+        ("LPF", fset.lpf_hz, BG, use_filt && fset.lpf_on()),
+    ];
+    for (name, f, color, show) in bands {
+        if !show {
+            continue;
+        }
+        let f = f.clamp(20.0, 20000.0);
+        let c = Pos2::new(xof(f), yof(resp(f)));
+        painter.circle(c, 5.0, color, Stroke::new(1.5, DISPLAY));
+        let ly = if c.y < plot.min.y + 16.0 { c.y + 13.0 } else { c.y - 12.0 };
+        text(painter, Pos2::new(c.x, ly), Align2::CENTER_CENTER, name, 9.0, BG);
+    }
 }
 
 fn io_meters(ui: &mut Ui, painter: &Painter, m: &SharedMeters) {
@@ -410,7 +538,7 @@ fn io_meters(ui: &mut Ui, painter: &Painter, m: &SharedMeters) {
 }
 
 fn bottom_bar(ui: &mut Ui, painter: &Painter, params: &CseqParams, setter: &ParamSetter, st: &mut UiState) {
-    let y = 637.0;
+    let y = 817.0;
     let b = |x: f32, w: f32| Rect::from_min_size(Pos2::new(x, y), Vec2::new(w, 30.0));
 
     if button(ui, b(20.0, 52.0), "undo", false, "undo") {
@@ -507,7 +635,7 @@ fn preset_menu(ui: &mut Ui, params: &CseqParams, setter: &ParamSetter, st: &mut 
                 .inner_margin(egui::Margin::same(10))
                 .show(ui, |ui| {
                     ui.set_width(300.0);
-                    egui::ScrollArea::vertical().max_height(540.0).show(ui, |ui| {
+                    egui::ScrollArea::vertical().max_height(700.0).show(ui, |ui| {
                         let mut last_cat = "";
                         for (i, pr) in PRESETS.iter().enumerate() {
                             if pr.category != last_cat {
