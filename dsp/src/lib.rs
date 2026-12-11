@@ -1,4 +1,4 @@
-//! Signalverarbeitung des **thisismade CSEQ-4G** – Kanalzug im Stil der G-Series-Konsole.
+//! Signalverarbeitung des **thisismade CSEQ-G** – Kanalzug im Stil der G-Series-Konsole.
 //!
 //! Kette: Input → Drive → Phase → Filter → EQ ⇄ Dynamik → Width → Output.
 //! Eigene digitale Umsetzung nach öffentlich dokumentierten Eigenschaften, keine Schaltungsemulation.

@@ -1,4 +1,4 @@
-//! thisismade CSEQ-4G – Kanalzug (Filter, 4-Band-EQ, Kompressor, Gate/Expander) im Stil der G-Series.
+//! thisismade CSEQ-G – Kanalzug (Filter, 4-Band-EQ, Kompressor, Gate/Expander) im Stil der G-Series.
 
 use cseq_dsp::{dynamics, eq, Processor, Settings};
 use nih_plug::prelude::*;
@@ -115,9 +115,9 @@ impl Cseq {
 }
 
 impl Plugin for Cseq {
-    const NAME: &'static str = "thisismade CSEQ-4G";
+    const NAME: &'static str = "thisismade CSEQ-G";
     const VENDOR: &'static str = "thisismade";
-    const URL: &'static str = "https://github.com/zc7ryr6ms4-eng/thisismade-CSEQ-4G";
+    const URL: &'static str = "https://github.com/zc7ryr6ms4-eng/thisismade-CSEQ-G";
     const EMAIL: &'static str = "info@thisismade.invalid";
     const VERSION: &'static str = env!("CARGO_PKG_VERSION");
 
@@ -254,7 +254,7 @@ impl Plugin for Cseq {
 }
 
 impl ClapPlugin for Cseq {
-    const CLAP_ID: &'static str = "de.thisismade.cseq-4g";
+    const CLAP_ID: &'static str = "de.thisismade.cseq-g";
     const CLAP_DESCRIPTION: Option<&'static str> =
         Some("Channel strip: filters, 4-band EQ, compressor, gate/expander (G-Series style)");
     const CLAP_MANUAL_URL: Option<&'static str> = Some(Self::URL);
@@ -270,7 +270,7 @@ impl ClapPlugin for Cseq {
 }
 
 impl Vst3Plugin for Cseq {
-    const VST3_CLASS_ID: [u8; 16] = *b"thisismadeCSEQ4G";
+    const VST3_CLASS_ID: [u8; 16] = *b"thisismadeCSEQ-G";
     const VST3_SUBCATEGORIES: &'static [Vst3SubCategory] =
         &[Vst3SubCategory::Fx, Vst3SubCategory::Eq, Vst3SubCategory::Dynamics];
 }

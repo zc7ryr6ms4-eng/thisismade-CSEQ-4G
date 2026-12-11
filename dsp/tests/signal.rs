@@ -1,4 +1,4 @@
-//! Signalprüfungen des CSEQ-4G-Klangteils.
+//! Signalprüfungen des CSEQ-G-Klangteils.
 
 use cseq_dsp::biquad::Coefs;
 use cseq_dsp::dynamics::{CompSettings, GateSettings, DBU_TO_DBFS};

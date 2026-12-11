@@ -1,4 +1,4 @@
-//! Oberfläche des CSEQ-4G im thisismade-Design (Fenster 1120 × 680).
+//! Oberfläche des CSEQ-G im thisismade-Design (Fenster 1120 × 680).
 
 use nih_plug::prelude::*;
 use nih_plug_egui::create_egui_editor;
@@ -262,7 +262,7 @@ fn draw(ui: &mut Ui, params: &CseqParams, meters: &SharedMeters, setter: &ParamS
 
     // Kopf
     let r = text(&painter, Pos2::new(24.0, 31.0), Align2::LEFT_CENTER, "thisismade", 13.0, LABEL);
-    let r = text(&painter, Pos2::new(r.max.x + 10.0, 30.0), Align2::LEFT_CENTER, "CSEQ-4G", 22.0, TEXT);
+    let r = text(&painter, Pos2::new(r.max.x + 10.0, 30.0), Align2::LEFT_CENTER, "CSEQ-G", 22.0, TEXT);
     text(&painter, Pos2::new(r.max.x + 18.0, 31.0), Align2::LEFT_CENTER, "G-SERIES CHANNEL STRIP · EQ · DYNAMICS", 11.0, LABEL);
     let stereo = meters.stereo.load(Ordering::Relaxed);
     let os = p.oversampling.value();

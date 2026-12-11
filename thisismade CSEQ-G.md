@@ -1,22 +1,30 @@
-# thisismade CSEQ-4G – Version 1.0.0
+# thisismade CSEQ-G – Version 1.1.0
 
 **Kanalzug (Channel Strip) im Stil der G-Series-Konsole** als **VST3**- und **CLAP**-Plugin, geschrieben in **Rust** mit
 [nih-plug](https://github.com/robbert-vdh/nih-plug) und egui. Aussehen im thisismade-Design (wie VCA-1 und Orange VCA-1).
 
-- Repository: https://github.com/zc7ryr6ms4-eng/thisismade-CSEQ-4G
+- Repository: https://github.com/zc7ryr6ms4-eng/thisismade-CSEQ-G
 - Lizenz: **GPLv3** (die VST3-Anbindung von nih-plug steht unter GPLv3, deshalb gilt sie für das ganze Plugin)
-- Der Name **thisismade CSEQ-4G** gilt für dieses Plugin durchgehend
-- Vorschaubild: `data/thisismade-CSEQ-4G.png` (echtes Bildschirmfoto der Testfassung, Preset „VOCAL · Pop Lead Upfront")
+- Der Name **thisismade CSEQ-G** gilt für dieses Plugin durchgehend
+- Vorschaubild: `data/thisismade-CSEQ-G.png` (echtes Bildschirmfoto der Testfassung, Preset „VOCAL · Pop Lead Upfront")
+
+## Neu in 1.1.0
+
+- Neuer Name **thisismade CSEQ-G** (vorher thisismade CSEQ-4G) – in Oberfläche, Plugin-Namen, Dateien, Paketen und Repository
+- Neue Plugin-Kennungen (VST3 `thisismadeCSEQ-G`, CLAP `de.thisismade.cseq-g`, Paket `thisismade-cseq-g`):
+  DAW-Projekte mit der Version 1.0.0 finden das Plugin nicht automatisch wieder; dort einmal neu einsetzen.
+  Das neue Debian-Paket ersetzt das alte `thisismade-cseq-4g` automatisch
+- Klang und Bedienung unverändert
 
 ## Lieferumfang
 
 | System | Datei | Installation |
 |---|---|---|
-| Ubuntu / Pop!_OS (GNOME und COSMIC) | `thisismade-cseq-4g_1.0.0_amd64.deb` | `sudo apt install ./thisismade-cseq-4g_1.0.0_amd64.deb` → `/usr/lib/vst3`, `/usr/lib/clap` |
-| Linux ohne Paket | `thisismade-CSEQ-4G-1.0.0-linux-vst3-clap.zip` | nach `~/.vst3/` bzw. `~/.clap/` entpacken |
-| macOS (nur Apple Silicon, M1 und neuer) | `thisismade-CSEQ-4G-1.0.0-macOS.pkg` | doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
-| macOS ohne Installer | `thisismade-CSEQ-4G-1.0.0-macOS-vst3-clap.zip` | nach `~/Library/Audio/Plug-Ins/VST3` bzw. `/CLAP` kopieren |
-| Beide Systeme | `thisismade-CSEQ-4G-1.0.0-VST3-Linux-macOS.zip` | Ordner `Linux/` und `macOS/`, je VST3 und CLAP |
+| Ubuntu / Pop!_OS (GNOME und COSMIC) | `thisismade-cseq-g_1.1.0_amd64.deb` | `sudo apt install ./thisismade-cseq-g_1.1.0_amd64.deb` → `/usr/lib/vst3`, `/usr/lib/clap` |
+| Linux ohne Paket | `thisismade-CSEQ-G-1.1.0-linux-vst3-clap.zip` | nach `~/.vst3/` bzw. `~/.clap/` entpacken |
+| macOS (nur Apple Silicon, M1 und neuer) | `thisismade-CSEQ-G-1.1.0-macOS.pkg` | doppelt anklicken → `/Library/Audio/Plug-Ins/VST3` und `/CLAP` |
+| macOS ohne Installer | `thisismade-CSEQ-G-1.1.0-macOS-vst3-clap.zip` | nach `~/Library/Audio/Plug-Ins/VST3` bzw. `/CLAP` kopieren |
+| Beide Systeme | `thisismade-CSEQ-G-1.1.0-VST3-Linux-macOS.zip` | Ordner `Linux/` und `macOS/`, je VST3 und CLAP |
 
 Eine VST3 ist ein Ordner mit einem Programmteil für genau ein System und einen Prozessor; deshalb gibt es je eine Fassung
 für Linux (x86-64) und macOS (Apple Silicon). Intel-Macs werden nicht unterstützt.
@@ -76,7 +84,7 @@ Selbst bauen (Linux):
 sudo apt install libasound2-dev libgl-dev libjack-dev libx11-xcb-dev libxcb1-dev libxcb-dri2-0-dev \
   libxcb-icccm4-dev libxcursor-dev libxkbcommon-dev libxcb-shape0-dev libxcb-xfixes0-dev
 cargo test -p cseq_dsp --release
-cargo xtask bundle thisismade_cseq_4g --release   # → target/bundled/
+cargo xtask bundle thisismade_cseq_g --release   # → target/bundled/
 ```
 
 ## Tests

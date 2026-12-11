@@ -6,7 +6,7 @@ set -euo pipefail
 VERSION="${1:?Version fehlt}"
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BUNDLED="$ROOT/target/bundled"
-NAME="thisismade CSEQ-4G"
+NAME="thisismade CSEQ-G"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
 
@@ -18,28 +18,28 @@ cp -R "$BUNDLED/$NAME.clap" "$WORK/clap/"
 codesign --force --deep --sign - "$WORK/vst3/$NAME.vst3"
 codesign --force --deep --sign - "$WORK/clap/$NAME.clap"
 
-pkgbuild --root "$WORK/vst3" --identifier de.thisismade.cseq4g.vst3 --version "$VERSION" \
+pkgbuild --root "$WORK/vst3" --identifier de.thisismade.cseqg.vst3 --version "$VERSION" \
   --install-location "/Library/Audio/Plug-Ins/VST3" "$WORK/vst3.pkg"
-pkgbuild --root "$WORK/clap" --identifier de.thisismade.cseq4g.clap --version "$VERSION" \
+pkgbuild --root "$WORK/clap" --identifier de.thisismade.cseqg.clap --version "$VERSION" \
   --install-location "/Library/Audio/Plug-Ins/CLAP" "$WORK/clap.pkg"
 
 cat > "$WORK/distribution.xml" <<EOF
 <?xml version="1.0" encoding="utf-8"?>
 <installer-gui-script minSpecVersion="2">
-  <title>thisismade CSEQ-4G $VERSION</title>
+  <title>thisismade CSEQ-G $VERSION</title>
   <options customize="allow" require-scripts="false" hostArchitectures="arm64"/>
   <domains enable_localSystem="true"/>
   <choices-outline>
     <line choice="vst3"/>
     <line choice="clap"/>
   </choices-outline>
-  <choice id="vst3" title="VST3"><pkg-ref id="de.thisismade.cseq4g.vst3"/></choice>
-  <choice id="clap" title="CLAP"><pkg-ref id="de.thisismade.cseq4g.clap"/></choice>
-  <pkg-ref id="de.thisismade.cseq4g.vst3" version="$VERSION">vst3.pkg</pkg-ref>
-  <pkg-ref id="de.thisismade.cseq4g.clap" version="$VERSION">clap.pkg</pkg-ref>
+  <choice id="vst3" title="VST3"><pkg-ref id="de.thisismade.cseqg.vst3"/></choice>
+  <choice id="clap" title="CLAP"><pkg-ref id="de.thisismade.cseqg.clap"/></choice>
+  <pkg-ref id="de.thisismade.cseqg.vst3" version="$VERSION">vst3.pkg</pkg-ref>
+  <pkg-ref id="de.thisismade.cseqg.clap" version="$VERSION">clap.pkg</pkg-ref>
 </installer-gui-script>
 EOF
 
 productbuild --distribution "$WORK/distribution.xml" --package-path "$WORK" \
-  "$ROOT/dist/thisismade-CSEQ-4G-$VERSION-macOS.pkg"
-echo "dist/thisismade-CSEQ-4G-$VERSION-macOS.pkg"
+  "$ROOT/dist/thisismade-CSEQ-G-$VERSION-macOS.pkg"
+echo "dist/thisismade-CSEQ-G-$VERSION-macOS.pkg"
